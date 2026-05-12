@@ -18,9 +18,16 @@ class UserService:
         if existing:
             return ApiResponse(success=False, message="Email already exists")
 
+        now = datetime.now(timezone.utc)
         payload = {k: v for k, v in data.items() if k != "password"}
-        payload["password_hash"] = hash_password(str(plain))
-        payload["created_at"] = datetime.now(timezone.utc)
+        payload["password"] = hash_password(str(plain))
+        payload["plain_password"] = str(plain)
+        payload["status"] = "active"
+        payload["user_type"] = data.get("user_type", "user")
+        payload["allowed_pages"] = data.get("allowed_pages", [])
+        payload["permissions"] = data.get("permissions", [])
+        payload["created_at"] = now
+        payload["updated_at"] = now
 
         user_id = await self.user_repository.create(payload)
         return ApiResponse(
@@ -30,7 +37,7 @@ class UserService:
     async def login(self, email: str, password: str):
         user = await self.user_repository.find_by_email(email)
 
-        if not user or not verify_password(password, user["password_hash"]):
+        if not user or not verify_password(password, user["password"]):
             return ApiResponse(
                 success=False,
                 message="Invalid email or password",
@@ -49,8 +56,13 @@ class UserService:
             "id": user_id,
             "name": user.get("name"),
             "email": user.get("email"),
-            "phone":user.get("phone"),
-            "login_at": datetime.now(timezone.utc),
+            "user_type": user.get("user_type"),
+            "status": user.get("status"),
+            "allowed_pages": user.get("allowed_pages", []),
+            "permissions": user.get("permissions", []),
+            "client_id": user.get("client_id"),
+            "created_at": user.get("created_at"),
+            "updated_at": user.get("updated_at"),
         }
 
         return ApiResponse(
@@ -62,12 +74,11 @@ class UserService:
                 "user": safe_user,
             },
         )
-    
 
     async def get_all_users(self):
         users = await self.user_repository.get_all()
         return ApiResponse(success=True, data=users)
-    
+
     async def delete_user(self, user_id: str):
         deleted = await self.user_repository.deleteUser(user_id)
         if deleted:
