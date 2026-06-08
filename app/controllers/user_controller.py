@@ -8,4 +8,4 @@ user_service = UserService(UserRepository())
 @router.post("/create")
 async def create_user(user_data: dict):
     response = await user_service.create_user(user_data)
-    return response
+    return response  

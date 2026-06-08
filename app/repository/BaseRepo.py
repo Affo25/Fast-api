@@ -25,6 +25,11 @@ class BaseRepo:
             users.append(user)
         return users
     
+    async def update(self, id_str, data: dict):
+        obj_id = self.to_object_id(id_str)
+        result = await self.collection.update_one({"_id": obj_id}, {"$set": data})
+        return result.matched_count > 0
+
     async def deleteUser(self, id_str):
         obj_id = self.to_object_id(id_str)
         result = await self.collection.delete_one({"_id": obj_id})

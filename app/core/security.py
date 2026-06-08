@@ -105,3 +105,25 @@ async def require_super_admin(
             detail="Super Admin access required",
         )
     return current_user
+
+
+async def require_exam_admin(
+    current_user: dict = Depends(get_current_user),
+) -> dict:
+    if current_user.get("user_type") not in ("admin", "superAdmin", "modertor"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+    return current_user
+
+
+async def require_student(
+    current_user: dict = Depends(get_current_user),
+) -> dict:
+    if current_user.get("user_type") not in ("user", "client"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Student access required",
+        )
+    return current_user
